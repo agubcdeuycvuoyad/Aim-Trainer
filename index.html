@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0,
+      maximum-scale=1.0, user-scalable=no">
+
+<title>Aim Trainer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #080812;
+    color: white;
+    touch-action: none;
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.panel {
+    width: 600px;
+    max-width: 100%;
+    padding: 35px;
+    border-radius: 25px;
+    background: #141426;
+    box-shadow: 0 0 50px rgba(80,70,255,.25);
+}
+
+h1 {
+    font-size: 55px;
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    color: #aaa;
+    font-size: 18px;
+}
+
+button {
+    border: 0;
+    border-radius: 14px;
+    padding: 16px 35px;
+    margin-top: 20px;
+    background: linear-gradient(90deg,#4d5cff,#a13cff);
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+#game {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+#topbar {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 10;
+
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: rgba(20,20,40,.9);
+    padding: 9px 15px;
+    border-radius: 10px;
+    min-width: 85px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.stat b {
+    display: block;
+    font-size: 19px;
+}
+
+#arena {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.target {
+    position: absolute;
+    border-radius: 50%;
+    cursor: pointer;
+
+    background:
+        radial-gradient(
+            circle,
+            #ffffff 0%,
+            #ffffff 12%,
+            #ff3b3b 13%,
+            #ff3b3b 38%,
+            #ffffff 39%,
+            #ffffff 55%,
+            #ff3b3b 56%,
+            #ff3b3b 100%
+        );
+
+    box-shadow: 0 0 20px rgba(255,50,50,.8);
+
+    transform: translate(-50%, -50%);
+}
+
+#message {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+
+    background: rgba(20,20,40,.9);
+    padding: 10px 20px;
+    border-radius: 12px;
+
+    pointer-events: none;
+}
+
+#gameOver {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,15,.95);
+    z-index: 50;
+
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.finalScore {
+    font-size: 65px;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media(max-width:600px) {
+
+    h1 {
+        font-size: 42px;
+    }
+
+    .panel {
+        padding: 25px;
+    }
+
+    .stat {
+        padding: 7px 10px;
+        min-width: 70px;
+    }
+
+    .stat b {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+
+<div id="menu">
+
+    <div class="panel">
+
+        <h1>🎯 AIM TRAINER</h1>
+
+        <p class="subtitle">
+            How fast can you hit the targets?
+        </p>
+
+        <p>
+            🖱️ PC: Click targets<br>
+            👆 Phone/iPad: Tap targets
+        </p>
+
+        <p>
+            ⏱️ 30 seconds<br>
+            🔥 Build your combo<br>
+            💀 Targets get smaller
+        </p>
+
+        <button onclick="startGame()">
+            START GAME
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- GAME -->
+
+<div id="game">
+
+    <div id="topbar">
+
+        <div class="stat">
+            SCORE
+            <b id="score">0</b>
+        </div>
+
+        <div class="stat">
+            TIME
+            <b id="time">30</b>
+        </div>
+
+        <div class="stat">
+            COMBO
+            <b id="combo">0</b>
+        </div>
+
+        <div class="stat">
+            HITS
+            <b id="hits">0</b>
+        </div>
+
+        <div class="stat">
+            BEST
+            <b id="best">0</b>
+        </div>
+
+    </div>
+
+    <div id="arena"></div>
+
+    <div id="message">
+        HIT THE TARGET!
+    </div>
+
+</div>
+
+
+<!-- GAME OVER -->
+
+<div id="gameOver">
+
+    <div class="panel">
+
+        <h1>🏁 GAME OVER</h1>
+
+        <p>YOUR SCORE</p>
+
+        <div class="finalScore" id="finalScore">
+            0
+        </div>
+
+        <p>
+            🎯 Hits:
+            <b id="finalHits">0</b>
+        </p>
+
+        <p>
+            🔥 Best Combo:
+            <b id="finalCombo">0</b>
+        </p>
+
+        <button onclick="startGame()">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let score = 0;
+let time = 30;
+let combo = 0;
+let hits = 0;
+let bestCombo = 0;
+
+let gameRunning = false;
+
+let timer;
+let targetTimer;
+
+let targetSize = 75;
+
+
+/* BEST SCORE */
+
+let bestScore =
+    Number(localStorage.getItem("aimBest")) || 0;
+
+document.getElementById("best").textContent =
+    bestScore;
+
+
+/* START */
+
+function startGame() {
+
+    clearInterval(timer);
+    clearTimeout(targetTimer);
+
+    score = 0;
+    time = 30;
+    combo = 0;
+    hits = 0;
+    bestCombo = 0;
+
+    targetSize = 75;
+
+    gameRunning = true;
+
+    document.getElementById("menu")
+        .style.display = "none";
+
+    document.getElementById("gameOver")
+        .style.display = "none";
+
+    document.getElementById("game")
+        .style.display = "block";
+
+    updateStats();
+
+    spawnTarget();
+
+    timer = setInterval(function() {
+
+        time--;
+
+        updateStats();
+
+        if (time <= 0) {
+            endGame();
+        }
+
+    }, 1000);
+}
+
+
+/* CREATE TARGET */
+
+function spawnTarget() {
+
+    if (!gameRunning) return;
+
+    const arena =
+        document.getElementById("arena");
+
+    arena.innerHTML = "";
+
+    const target =
+        document.createElement("div");
+
+    target.className = "target";
+
+    /* Make targets smaller */
+
+    const difficulty =
+        Math.floor(hits / 5);
+
+    targetSize =
+        Math.max(28, 75 - difficulty * 5);
+
+    target.style.width =
+        targetSize + "px";
+
+    target.style.height =
+        targetSize + "px";
+
+
+    /* Keep target away from edges */
+
+    const padding = targetSize;
+
+    const x =
+        padding +
+        Math.random() *
+        (window.innerWidth - padding * 2);
+
+    const y =
+        90 +
+        Math.random() *
+        (window.innerHeight - 120 - padding);
+
+
+    target.style.left = x + "px";
+    target.style.top = y + "px";
+
+
+    /* PC */
+
+    target.addEventListener("mousedown", hitTarget);
+
+
+    /* Phone / iPad */
+
+    target.addEventListener(
+        "touchstart",
+        hitTarget,
+        { passive: false }
+    );
+
+
+    arena.appendChild(target);
+
+
+    /* Target disappears if you take too long */
+
+    targetTimer = setTimeout(function() {
+
+        if (!gameRunning) return;
+
+        combo = 0;
+
+        showMessage("MISS! Combo reset.");
+
+        spawnTarget();
+
+        updateStats();
+
+    }, Math.max(400, 1400 - hits * 20));
+}
+
+
+/* HIT */
+
+function hitTarget(event) {
+
+    event.preventDefault();
+
+    if (!gameRunning) return;
+
+    hits++;
+
+    combo++;
+
+    if (combo > bestCombo) {
+        bestCombo = combo;
+    }
+
+
+    /*
+       More combo = more points
+    */
+
+    const points =
+        10 + combo * 2;
+
+    score += points;
+
+
+    /* Remove target */
+
+    clearTimeout(targetTimer);
+
+    event.currentTarget.remove();
+
+
+    showMessage("+" + points + " 🔥");
+
+
+    updateStats();
+
+
+    /* Spawn immediately */
+
+    setTimeout(function() {
+
+        spawnTarget();
+
+    }, 50);
+}
+
+
+/* MESSAGE */
+
+function showMessage(text) {
+
+    document.getElementById("message")
+        .textContent = text;
+}
+
+
+/* STATS */
+
+function updateStats() {
+
+    document.getElementById("score")
+        .textContent = score;
+
+    document.getElementById("time")
+        .textContent = time;
+
+    document.getElementById("combo")
+        .textContent = combo;
+
+    document.getElementById("hits")
+        .textContent = hits;
+
+    document.getElementById("best")
+        .textContent = bestScore;
+}
+
+
+/* END GAME */
+
+function endGame() {
+
+    gameRunning = false;
+
+    clearInterval(timer);
+    clearTimeout(targetTimer);
+
+    document.getElementById("arena")
+        .innerHTML = "";
+
+    if (score > bestScore) {
+
+        bestScore = score;
+
+        localStorage.setItem(
+            "aimBest",
+            bestScore
+        );
+    }
+
+
+    document.getElementById("finalScore")
+        .textContent = score;
+
+    document.getElementById("finalHits")
+        .textContent = hits;
+
+    document.getElementById("finalCombo")
+        .textContent = bestCombo;
+
+
+    document.getElementById("gameOver")
+        .style.display = "flex";
+
+    updateStats();
+}
+
+
+/* PREVENT PAGE SCROLLING ON MOBILE */
+
+document.addEventListener(
+    "touchmove",
+    function(event) {
+        if (gameRunning) {
+            event.preventDefault();
+        }
+    },
+    { passive: false }
+);
+
+</script>
+
+</body>
+</html>
